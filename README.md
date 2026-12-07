@@ -1,2 +1,61 @@
 # LogPulse
 AI-Powered Predictive Incident Intelligence
+
+**Understand the logs. Predict the failure. Prevent the incident.**
+
+A multi-agent system that reads historical OpenStack logs ([loghub](https://github.com/logpai/loghub/tree/master/OpenStack)), detects anomalies, correlates events, predicts failures and recommends actions.
+
+## Setup
+
+```bash
+python -m venv .venv
+# Windows: .venv\Scripts\activate    macOS/Linux: source .venv/bin/activate
+pip install -e ".[dev]"
+pytest
+```
+
+Put the raw loghub files in `data/raw/` (they are gitignored).
+
+## Layout
+
+```
+logpulse/
+  schemas.py        shared contracts: ParsedLog, DatasetSummary, EarlyAnomaly, MetricPoint
+  io.py             read/write helpers for .jsonl / .json
+  parser/           1B  Abijeeth  raw logs -> parsed_logs.jsonl
+  explorer/         1C  Rahul     parsed logs -> summary.json
+  early_warning/    1A  Joshith   parsed logs -> anomalies.json + metrics.json
+  agents/           Day 2: correlation, prediction, advisor
+frontend/           1D  Suhas     dashboard
+tests/              1E  Shreya    fixtures + tests
+  fixtures/         sample_parsed_logs.jsonl, sample_summary.json, sample_anomalies.json
+schemas/            JSON Schema files generated from schemas.py (for the frontend)
+scripts/            export_schemas.py
+data/raw/           loghub input (not committed)
+data/processed/     pipeline outputs (not committed)
+docs/               checkpoint notes
+```
+
+## Data flow (Day 1)
+
+```
+data/raw/*.log --1B--> parsed_logs.jsonl --1C--> summary.json   --\
+                                         --1A--> anomalies.json ---> 1D dashboard
+                                                 metrics.json   --/
+```
+
+## Changing a schema
+
+The models reject fields they don't define, so a typo like `servce` fails at once. The flip side: **a new field must be added to `schemas.py` first** (in a small PR) before any module writes it, or that module's output will not load.
+
+1. Edit `logpulse/schemas.py`.
+2. Run `python scripts/export_schemas.py`.
+3. Update the fixtures in `tests/fixtures/` if needed.
+4. Run `pytest` (it fails if `schemas/` is out of date).
+
+Field notes for the OpenStack data:
+
+- `service` comes from the file-name prefix on each line (`nova-api`, `nova-compute`, `nova-scheduler`); `component` is the logger name after the level (`nova.compute.manager`).
+- `instance_id` is the UUID in `[instance: <uuid>]`. Loghub's `anomaly_labels.txt` lists failed instances by this id, so it is how we check our detections.
+- `http_*` and `response_time_s` come from `nova-api` wsgi request lines (`status: 200 len: 1893 time: 0.247`). There is no CPU or memory data in this dataset.
+- `dataset_split` is `normal` or `abnormal`, from the source file. Baselines are learned on `normal`.

@@ -1,0 +1,101 @@
+{
+  "$defs": {
+    "DatasetSplit": {
+      "description": "Which loghub file a record came from. Baselines are learned on `normal`.",
+      "enum": [
+        "normal",
+        "abnormal"
+      ],
+      "title": "DatasetSplit",
+      "type": "string"
+    },
+    "MetricPoint": {
+      "additionalProperties": false,
+      "description": "One time bucket for the trend charts. metrics.json is a list of these.",
+      "properties": {
+        "window_start": {
+          "format": "date-time",
+          "title": "Window Start",
+          "type": "string"
+        },
+        "window_size_s": {
+          "title": "Window Size S",
+          "type": "integer"
+        },
+        "service": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "None means all services combined",
+          "title": "Service"
+        },
+        "total": {
+          "title": "Total",
+          "type": "integer"
+        },
+        "error_count": {
+          "default": 0,
+          "title": "Error Count",
+          "type": "integer"
+        },
+        "warning_count": {
+          "default": 0,
+          "title": "Warning Count",
+          "type": "integer"
+        },
+        "avg_response_time_s": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Avg Response Time S"
+        },
+        "p95_response_time_s": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "P95 Response Time S"
+        },
+        "dataset_split": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/DatasetSplit"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "window_start",
+        "window_size_s",
+        "total"
+      ],
+      "title": "MetricPoint",
+      "type": "object"
+    }
+  },
+  "items": {
+    "$ref": "#/$defs/MetricPoint"
+  },
+  "type": "array"
+}

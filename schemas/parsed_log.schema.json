@@ -1,0 +1,203 @@
+{
+  "$defs": {
+    "DatasetSplit": {
+      "description": "Which loghub file a record came from. Baselines are learned on `normal`.",
+      "enum": [
+        "normal",
+        "abnormal"
+      ],
+      "title": "DatasetSplit",
+      "type": "string"
+    },
+    "LogLevel": {
+      "enum": [
+        "DEBUG",
+        "INFO",
+        "WARNING",
+        "ERROR",
+        "CRITICAL"
+      ],
+      "title": "LogLevel",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "description": "One normalised log line. Written one-per-line to parsed_logs.jsonl.",
+  "properties": {
+    "timestamp": {
+      "description": "Event time, e.g. 2017-05-16T00:00:00.008",
+      "format": "date-time",
+      "title": "Timestamp",
+      "type": "string"
+    },
+    "service": {
+      "description": "Service from the file prefix: nova-api, nova-compute, nova-scheduler, ...",
+      "title": "Service",
+      "type": "string"
+    },
+    "level": {
+      "$ref": "#/$defs/LogLevel"
+    },
+    "message": {
+      "description": "Message text after the [req-...] block",
+      "title": "Message",
+      "type": "string"
+    },
+    "component": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Logger name, e.g. nova.compute.manager",
+      "title": "Component"
+    },
+    "pid": {
+      "anyOf": [
+        {
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Pid"
+    },
+    "request_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "req-<uuid>",
+      "title": "Request Id"
+    },
+    "instance_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "VM instance UUID from '[instance: <uuid>]'; anomaly_labels.txt is keyed on this",
+      "title": "Instance Id"
+    },
+    "http_method": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Http Method"
+    },
+    "http_path": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Http Path"
+    },
+    "http_status": {
+      "anyOf": [
+        {
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Http Status"
+    },
+    "response_len": {
+      "anyOf": [
+        {
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Response Len"
+    },
+    "response_time_s": {
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "The 'time: 0.247' value, in seconds",
+      "title": "Response Time S"
+    },
+    "dataset_split": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/DatasetSplit"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "source_file": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Source File"
+    },
+    "line_no": {
+      "anyOf": [
+        {
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "1-based line number in source_file",
+      "title": "Line No"
+    }
+  },
+  "required": [
+    "timestamp",
+    "service",
+    "level",
+    "message"
+  ],
+  "title": "ParsedLog",
+  "type": "object"
+}

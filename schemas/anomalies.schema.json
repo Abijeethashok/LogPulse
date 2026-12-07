@@ -1,0 +1,267 @@
+{
+  "$defs": {
+    "DatasetSplit": {
+      "description": "Which loghub file a record came from. Baselines are learned on `normal`.",
+      "enum": [
+        "normal",
+        "abnormal"
+      ],
+      "title": "DatasetSplit",
+      "type": "string"
+    },
+    "EarlyAnomaly": {
+      "additionalProperties": false,
+      "description": "An early-warning alert for one time window. anomalies.json is a list of these.",
+      "properties": {
+        "schema_version": {
+          "default": "1.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "anomaly_id": {
+          "description": "Stable id, e.g. '<service|all>-<window_start ISO>'",
+          "title": "Anomaly Id",
+          "type": "string"
+        },
+        "window_start": {
+          "format": "date-time",
+          "title": "Window Start",
+          "type": "string"
+        },
+        "window_end": {
+          "format": "date-time",
+          "title": "Window End",
+          "type": "string"
+        },
+        "window_size_s": {
+          "title": "Window Size S",
+          "type": "integer"
+        },
+        "service": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "None means the whole system",
+          "title": "Service"
+        },
+        "signals": {
+          "description": "Signals that fired; the first is the strongest",
+          "items": {
+            "$ref": "#/$defs/SignalScore"
+          },
+          "minItems": 1,
+          "title": "Signals",
+          "type": "array"
+        },
+        "score": {
+          "description": "Combined anomaly score",
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Score",
+          "type": "number"
+        },
+        "severity": {
+          "$ref": "#/$defs/Severity"
+        },
+        "summary": {
+          "description": "One-sentence human explanation",
+          "title": "Summary",
+          "type": "string"
+        },
+        "instance_ids": {
+          "description": "Instances involved in this window",
+          "items": {
+            "type": "string"
+          },
+          "title": "Instance Ids",
+          "type": "array"
+        },
+        "evidence": {
+          "description": "Up to ~5 representative log lines",
+          "items": {
+            "$ref": "#/$defs/Evidence"
+          },
+          "title": "Evidence",
+          "type": "array"
+        },
+        "dataset_split": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/DatasetSplit"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "anomaly_id",
+        "window_start",
+        "window_end",
+        "window_size_s",
+        "signals",
+        "score",
+        "severity",
+        "summary"
+      ],
+      "title": "EarlyAnomaly",
+      "type": "object"
+    },
+    "Evidence": {
+      "additionalProperties": false,
+      "description": "A supporting log line, small enough to show in the UI.",
+      "properties": {
+        "timestamp": {
+          "format": "date-time",
+          "title": "Timestamp",
+          "type": "string"
+        },
+        "service": {
+          "title": "Service",
+          "type": "string"
+        },
+        "level": {
+          "$ref": "#/$defs/LogLevel"
+        },
+        "message": {
+          "title": "Message",
+          "type": "string"
+        },
+        "instance_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Instance Id"
+        },
+        "request_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Request Id"
+        },
+        "source_file": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Source File"
+        },
+        "line_no": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Line No"
+        }
+      },
+      "required": [
+        "timestamp",
+        "service",
+        "level",
+        "message"
+      ],
+      "title": "Evidence",
+      "type": "object"
+    },
+    "LogLevel": {
+      "enum": [
+        "DEBUG",
+        "INFO",
+        "WARNING",
+        "ERROR",
+        "CRITICAL"
+      ],
+      "title": "LogLevel",
+      "type": "string"
+    },
+    "Severity": {
+      "enum": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "title": "Severity",
+      "type": "string"
+    },
+    "SignalScore": {
+      "additionalProperties": false,
+      "description": "How far one signal in the window deviates from its rolling baseline.",
+      "properties": {
+        "signal": {
+          "$ref": "#/$defs/SignalType"
+        },
+        "observed": {
+          "title": "Observed",
+          "type": "number"
+        },
+        "baseline_mean": {
+          "title": "Baseline Mean",
+          "type": "number"
+        },
+        "baseline_std": {
+          "title": "Baseline Std",
+          "type": "number"
+        },
+        "z_score": {
+          "title": "Z Score",
+          "type": "number"
+        }
+      },
+      "required": [
+        "signal",
+        "observed",
+        "baseline_mean",
+        "baseline_std",
+        "z_score"
+      ],
+      "title": "SignalScore",
+      "type": "object"
+    },
+    "SignalType": {
+      "enum": [
+        "log_rate",
+        "error_ratio",
+        "warning_ratio",
+        "service_burst",
+        "response_time",
+        "new_error_message"
+      ],
+      "title": "SignalType",
+      "type": "string"
+    }
+  },
+  "items": {
+    "$ref": "#/$defs/EarlyAnomaly"
+  },
+  "type": "array"
+}
